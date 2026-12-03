@@ -1,0 +1,47 @@
+[
+  {
+    "payload": "models__bowl-of-ramen.glb.b64",
+    "dest": "models/bowl-of-ramen.glb",
+    "bytes": 1377336
+  },
+  {
+    "payload": "models__bowl-of-ramen.usdz.b64",
+    "dest": "models/bowl-of-ramen.usdz",
+    "bytes": 1813350
+  },
+  {
+    "payload": "models__classic-cheeseburger.glb.b64",
+    "dest": "models/classic-cheeseburger.glb",
+    "bytes": 1439532
+  },
+  {
+    "payload": "models__classic-cheeseburger.usdz.b64",
+    "dest": "models/classic-cheeseburger.usdz",
+    "bytes": 1791258
+  },
+  {
+    "payload": "models__pepperoni-pizza.glb.b64",
+    "dest": "models/pepperoni-pizza.glb",
+    "bytes": 1465548
+  },
+  {
+    "payload": "models__pepperoni-pizza.usdz.b64",
+    "dest": "models/pepperoni-pizza.usdz",
+    "bytes": 1847387
+  },
+  {
+    "payload": "posters__bowl-of-ramen.png.b64",
+    "dest": "posters/bowl-of-ramen.png",
+    "bytes": 180257
+  },
+  {
+    "payload": "posters__classic-cheeseburger.png.b64",
+    "dest": "posters/classic-cheeseburger.png",
+    "bytes": 226159
+  },
+  {
+    "payload": "posters__pepperoni-pizza.png.b64",
+    "dest": "posters/pepperoni-pizza.png",
+    "bytes": 194948
+  }
+]

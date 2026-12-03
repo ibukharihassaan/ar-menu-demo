@@ -1,0 +1,66 @@
+name: Decode models and deploy Pages
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "payloads/READY"
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Decode binary models and posters
+        if: hashFiles('payloads/manifest.json') != ''
+        run: python3 scripts/decode_models.py
+
+      - name: Commit binaries and remove text payloads
+        if: hashFiles('payloads/manifest.json') != ''
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add models posters
+          git rm -r payloads
+          git commit -m "Add GLB, USDZ and poster binaries (decoded from text payloads)."
+          git push
+          # Keep the decoded files in this workspace for the Pages upload.
+
+      - name: Assemble static site
+        run: |
+          mkdir _site
+          cp index.html README.md ATTRIBUTION.md .nojekyll _site/
+          cp -a models posters _site/
+          # Do not ship the workflow helper or leftover payloads
+          test -f _site/models/bowl-of-ramen.glb
+          test -f _site/models/bowl-of-ramen.usdz
+          test -f _site/models/classic-cheeseburger.glb
+          test -f _site/models/pepperoni-pizza.glb
+          ls -lh _site/models _site/posters
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
