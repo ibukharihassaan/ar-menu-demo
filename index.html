@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#14110e">
+  <title>Demo Cafe — 3D / AR Menu</title>
+  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
+  <style>
+    :root {
+      --bg: #14110e;
+      --card: #1f1a16;
+      --ink: #f4efe8;
+      --muted: #c4b8a8;
+      --faint: #8e8478;
+      --accent: #d4a017;
+      --accent-ink: #1a140c;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+    }
+    header {
+      padding: 28px 20px 8px;
+      text-align: center;
+    }
+    .kicker {
+      margin: 0 0 6px;
+      letter-spacing: 0.16em;
+      font-size: 11px;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+    h1 { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: 34px; font-weight: 500; }
+    .sub {
+      margin: 10px auto 0;
+      max-width: 420px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    .help {
+      margin: 10px auto 0;
+      max-width: 420px;
+      color: var(--accent);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+    .menu {
+      display: grid;
+      gap: 16px;
+      max-width: 520px;
+      margin: 22px auto 24px;
+      padding: 0 16px;
+    }
+    .card {
+      display: block;
+      background: var(--card);
+      border: 0;
+      border-radius: 18px;
+      overflow: hidden;
+      text-align: left;
+      color: inherit;
+      text-decoration: none;
+      width: 100%;
+      padding: 0;
+      cursor: pointer;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.35);
+      font: inherit;
+    }
+    .card img {
+      width: 100%;
+      height: 220px;
+      object-fit: cover;
+      background: #2a241e;
+      display: block;
+    }
+    .meta { padding: 14px 18px 18px; }
+    .meta h2 {
+      margin: 0 0 2px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 22px;
+      font-weight: 500;
+    }
+    .price {
+      margin: 0 0 6px;
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .meta p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.45; }
+    .cta {
+      display: inline-block;
+      margin-top: 10px;
+      color: var(--accent-ink);
+      background: var(--accent);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    footer.site {
+      max-width: 520px;
+      margin: 0 auto 48px;
+      padding: 0 20px;
+      color: var(--faint);
+      font-size: 12px;
+      line-height: 1.55;
+    }
+    footer.site a { color: var(--muted); }
+    /* Viewer overlay */
+    #viewer {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      background: var(--bg);
+      flex-direction: column;
+    }
+    #viewer.open { display: flex; }
+    #viewer header.bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      padding-top: calc(10px + env(safe-area-inset-top));
+      text-align: left;
+    }
+    #back {
+      background: transparent;
+      color: var(--ink);
+      border: 1px solid #3a332c;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    #viewer-title {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 20px;
+      font-weight: 500;
+    }
+    model-viewer {
+      width: 100%;
+      flex: 1;
+      min-height: 0;
+      background: #2a241e;
+    }
+    .viewer-help {
+      margin: 0;
+      padding: 8px 16px 4px;
+      text-align: center;
+      color: var(--accent);
+      font-size: 14px;
+    }
+    .viewer-attr {
+      margin: 0;
+      padding: 4px 16px calc(16px + env(safe-area-inset-bottom));
+      text-align: center;
+      color: var(--faint);
+      font-size: 11px;
+      line-height: 1.45;
+    }
+    .viewer-attr a { color: var(--muted); }
+    button[slot="ar-button"] {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border: 0;
+      border-radius: 999px;
+      padding: 12px 18px;
+      font-weight: 700;
+      font-family: system-ui, sans-serif;
+      font-size: 15px;
+      position: absolute;
+      left: 50%;
+      bottom: 16px;
+      transform: translateX(-50%);
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.35);
+    }
+    .progress {
+      position: absolute;
+      left: 16px; right: 16px; bottom: 70px;
+      height: 4px;
+      background: #3a332c;
+      border-radius: 4px;
+      overflow: hidden;
+      display: none;
+    }
+    model-viewer.loading .progress { display: block; }
+    .progress .bar {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <p class="kicker">Table QR demo</p>
+    <h1>Demo Cafe</h1>
+    <p class="sub">Menu kholo, dish par tap karo, 3D mein ghumao. Phone par AR button se wohi dish apni table par asli size mein dikhegi. Koi app install nahi karni.</p>
+    <p class="help">AR button dabayein, phone ko table par ghumaayein.</p>
+  </header>
+
+  <section class="menu" id="menu" aria-label="Demo menu"></section>
+
+  <footer class="site">
+    <p>Demo only — yeh koi asl restaurant nahi. 3D models CC0 1.0 (public domain) hain, <a href="https://mint.gg/free-3d-models">Mint</a> se, real-world scale ke liye chhote kiye gaye. Details: <a href="ATTRIBUTION.md">ATTRIBUTION.md</a>.</p>
+    <p>Android: Chrome mein “View on your table (AR)” — Scene Viewer / WebXR. iPhone: Safari mein wahi button — Quick Look (USDZ). Desktop par sirf 3D rotate chalega, AR nahi.</p>
+  </footer>
+
+  <div id="viewer" role="dialog" aria-modal="true" aria-labelledby="viewer-title">
+    <header class="bar">
+      <button type="button" id="back">← Menu</button>
+      <h2 id="viewer-title"></h2>
+    </header>
+    <p class="viewer-help">AR button dabayein, phone ko table par ghumaayein.</p>
+    <model-viewer
+      id="mv"
+      camera-controls
+      touch-action="pan-y"
+      shadow-intensity="1"
+      environment-image="neutral"
+      exposure="1"
+      auto-rotate
+      ar
+      ar-modes="webxr scene-viewer quick-look"
+      ar-scale="fixed"
+      alt=""
+    >
+      <button slot="ar-button" type="button">View on your table (AR)</button>
+      <div class="progress" slot="progress-bar"><div class="bar" id="pbar"></div></div>
+    </model-viewer>
+    <p class="viewer-attr" id="viewer-attr"></p>
+  </div>
+
+  <script>
+    const DISHES = [
+      {
+        id: "ramen",
+        name: "House Ramen",
+        price: "Sample dish · not for sale",
+        blurb: "Noodles, broth aur topping wali bowl — table par asli size (~22 cm).",
+        src: "models/bowl-of-ramen.glb",
+        ios: "models/bowl-of-ramen.usdz",
+        poster: "posters/bowl-of-ramen.png",
+        attr: 'Bowl of Ramen — CC0 1.0, generated with Mint Modeler, from <a href="https://mint.gg/free-3d-models/bowl-of-ramen">mint.gg</a>. Scaled to ~22 cm wide.'
+      },
+      {
+        id: "burger",
+        name: "Classic Cheeseburger",
+        price: "Sample dish · not for sale",
+        blurb: "Patty, cheese, tomato aur lettuce — table par asli size (~14 cm).",
+        src: "models/classic-cheeseburger.glb",
+        ios: "models/classic-cheeseburger.usdz",
+        poster: "posters/classic-cheeseburger.png",
+        attr: 'Classic Cheeseburger — CC0 1.0, generated with Mint Modeler, from <a href="https://mint.gg/free-3d-models/classic-cheeseburger">mint.gg</a>. Scaled to ~14 cm wide.'
+      },
+      {
+        id: "pizza",
+        name: "Pepperoni Pizza",
+        price: "Sample dish · not for sale",
+        blurb: "Poori pepperoni pizza — table par asli size (~30 cm).",
+        src: "models/pepperoni-pizza.glb",
+        ios: "models/pepperoni-pizza.usdz",
+        poster: "posters/pepperoni-pizza.png",
+        attr: 'Pepperoni Pizza — CC0 1.0, generated with Mint Modeler, from <a href="https://mint.gg/free-3d-models/pepperoni-pizza">mint.gg</a>. Scaled to ~30 cm wide.'
+      }
+    ];
+
+    const menu = document.getElementById("menu");
+    const viewer = document.getElementById("viewer");
+    const mv = document.getElementById("mv");
+    const title = document.getElementById("viewer-title");
+    const attr = document.getElementById("viewer-attr");
+    const pbar = document.getElementById("pbar");
+
+    for (const d of DISHES) {
+      const btn = document.createElement("button");
+      btn.className = "card";
+      btn.type = "button";
+      btn.setAttribute("data-id", d.id);
+      btn.innerHTML = `<img src="${d.poster}" alt="${d.name}" width="1200" height="1200">
+        <div class="meta">
+          <h2>${d.name}</h2>
+          <p class="price">${d.price}</p>
+          <p>${d.blurb}</p>
+          <span class="cta">View in 3D / AR</span>
+        </div>`;
+      btn.addEventListener("click", () => openDish(d.id));
+      menu.appendChild(btn);
+    }
+
+    function openDish(id) {
+      const d = DISHES.find((x) => x.id === id);
+      if (!d) return;
+      title.textContent = d.name;
+      attr.innerHTML = d.attr;
+      mv.setAttribute("alt", d.name + " 3D model");
+      mv.setAttribute("poster", d.poster);
+      mv.setAttribute("ios-src", d.ios);
+      mv.setAttribute("src", d.src);
+      mv.classList.add("loading");
+      viewer.classList.add("open");
+      history.replaceState(null, "", "#" + d.id);
+    }
+
+    function closeViewer() {
+      viewer.classList.remove("open");
+      mv.removeAttribute("src");
+      mv.removeAttribute("ios-src");
+      history.replaceState(null, "", location.pathname + location.search);
+    }
+
+    document.getElementById("back").addEventListener("click", closeViewer);
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && viewer.classList.contains("open")) closeViewer();
+    });
+
+    mv.addEventListener("progress", (ev) => {
+      const t = ev.detail && ev.detail.totalProgress;
+      if (typeof t === "number") {
+        pbar.style.width = Math.round(t * 100) + "%";
+        if (t >= 1) mv.classList.remove("loading");
+      }
+    });
+    mv.addEventListener("load", () => mv.classList.remove("loading"));
+
+    const initial = (location.hash || "").replace("#", "");
+    if (DISHES.some((d) => d.id === initial)) openDish(initial);
+  </script>
+</body>
+</html>
